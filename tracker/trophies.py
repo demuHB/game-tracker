@@ -1,7 +1,7 @@
 """Trophäen-Überwachung über Exophase.
 
 Exophase entdeckt neue Trophäen-/Erfolgslisten selbstständig, oft schon vor Release (mit 0 Spielern).
-Einmal täglich wird jedes Spiel mit PlayStation, PC oder Xbox im Tracker per Name gesucht – zuerst die
+Einmal täglich wird jedes aktiv überwachte Spiel mit PlayStation, PC oder Xbox per Name gesucht – zuerst die
 PlayStation-Liste, sonst Steam, sonst Xbox (die Erfolge sind dort bis auf Platin gleich und tauchen oft
 früher auf). Meldung, wenn erstmals eine Liste auftaucht, wenn später die PlayStation-Liste dazukommt
 oder wenn die Anzahl steigt (DLC).
@@ -21,7 +21,7 @@ from urllib.parse import quote_plus
 import requests
 
 from . import config, igdb
-from .models import days_until, has_achievements, title
+from .models import days_until, has_achievements, title, trophy_updates_enabled
 
 log = logging.getLogger(__name__)
 
@@ -209,7 +209,7 @@ class ExophaseMonitor:
         return entry, platform, quality, LANGUAGE_LABELS.get(quality, '')
 
     def check_all(self):
-        """Prüft alle Spiele mit PS/PC/Xbox; gibt Meldungstexte für das Popup zurück."""
+        """Prüft nur aktiv überwachte Spiele mit PS/PC/Xbox; liefert Popup-Meldungen."""
         messages = []
         changed = False
 
@@ -218,14 +218,18 @@ class ExophaseMonitor:
             messages.append(f"🏆 {text}")
 
         for game in self.store.snapshot():
-            if not has_achievements(game) or game.get('exophase_id') == IGNORE:
+            if (not trophy_updates_enabled(game) or not has_achievements(game)
+                    or game.get('exophase_id') == IGNORE):
                 continue
             try:
                 entry, platform, quality, language = self.find(game)
             except Exception as e:
                 log.warning("Exophase-Abfrage für %s fehlgeschlagen: %s", game['name'], e)
                 continue
-            if not entry:
+            # Während der Netzabfrage könnte das Spiel archiviert, deaktiviert oder gelöscht worden sein.
+            current = self.store.find(game['uid'])
+            if (not entry or current is None or not trophy_updates_enabled(current)
+                    or current.get('exophase_id') == IGNORE):
                 continue
 
             count = int(entry.get('total_awards') or 0)

@@ -23,9 +23,16 @@ GAME_DEFAULTS = {
     'exophase_quality': -1,    # Sprachstufe der Liste: -1 unbewertet, 0 Platzhalter, 1 andere Sprache, 2 Englisch, 3 Deutsch
     'exophase_language': '',
     'psnprofiles_link': '',    # von Hand hinterlegter PSNProfiles-Link – hat Vorrang vor Exophase
-    'archived': False,         # im Archiv: nicht mehr in der Hauptliste, Trophäen werden weiter geprüft
+    'archived': False,         # im Archiv: nicht mehr in der Hauptliste
     'archived_at': '',
+    'trophy_updates_enabled': None,  # fehlend/None: Standard je nach Archivstatus
 }
+
+
+def trophy_updates_enabled(game):
+    """Alte Einträge: Archiv aus, aktive Spiele an. Explizite Auswahl hat Vorrang."""
+    value = game.get('trophy_updates_enabled')
+    return not game.get('archived', False) if value is None else bool(value)
 
 
 def new_uid():
@@ -37,6 +44,7 @@ def normalize_game(game):
     for key, value in GAME_DEFAULTS.items():
         if key not in game or game[key] is None:
             game[key] = value
+    game['trophy_updates_enabled'] = trophy_updates_enabled(game)
     game['igdb_id'] = str(game['igdb_id']) if game['igdb_id'] not in ('', None) else ''
     if not game.get('uid'):
         game['uid'] = new_uid()

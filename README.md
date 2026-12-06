@@ -38,11 +38,14 @@ Die Spieleliste kommt aus dem Gist, das die Desktop-App bei jeder Änderung aktu
 
 ## Ansichten
 
-- **📅 Mit Datum / ⏳ Ohne Datum / 🗄 Archiv** – drei Tabs in der Spieleliste und in der PWA.
+- **📅 Mit Datum / ⏳ Ohne Datum** – zwei Tabs in der Spieleliste und in der PWA.
+- **Archiv öffnen:** über den dezenten „Archiv“-Button unten (Desktop: Fußleiste, PWA: unter den Tabs).
+  „← Zurück“ führt zur vorherigen Liste; Wischen wechselt nur zwischen den beiden Hauptlisten.
 - **Ohne Datum:** Kennt IGDB nur ein Jahr, Quartal oder einen Monat, steht dort „📆 2027“ bzw. „📆 Q4 2027“ statt
   eines Platzhalter-Datums. Wird der Termin genauer, kommt eine Benachrichtigung.
 - **Archiv:** Erschienene Spiele über das „🗄 Archivieren“-Abzeichen auf der Karte oder den Knopf im Bearbeiten-Dialog
-  archivieren. Archivierte Spiele bekommen keine IGDB-Updates mehr, ihre Trophäen werden aber weiter geprüft (DLC).
+  archivieren. Archivierte Spiele bekommen keine IGDB-Updates mehr; die automatische Trophäen-Prüfung
+  wird beim Archivieren ausgeschaltet und beim Zurückholen wieder eingeschaltet.
 - **Jahres-Ansicht:** Der kleine Schalter „Jahre“ unten rechts (PWA: „nach Jahren“) trennt die Listen nach Jahren.
 
 ## Sicherungen
@@ -52,7 +55,7 @@ an und behält die letzten 7 Tage. Zum Wiederherstellen die App beenden und die 
 
 ## Trophäen-Benachrichtigungen
 
-Einmal täglich sucht die App jedes Spiel mit PlayStation, PC oder Xbox auf Exophase – zuerst die
+Einmal täglich sucht die App jedes Spiel mit **aktivierter Überwachung** und PlayStation, PC oder Xbox auf Exophase – zuerst die
 PlayStation-Liste, sonst die Steam- und dann die Xbox-Liste (die Erfolge sind bis auf Platin gleich und
 tauchen oft früher auf). Exophase entdeckt neue Listen meist schon vor Release. Du wirst benachrichtigt,
 wenn eine Liste erstmals auftaucht, wenn später die PlayStation-Liste dazukommt oder wenn Trophäen
@@ -65,7 +68,14 @@ Ein Klick auf 🏆 öffnet die gefundene Liste auf **Exophase**. Hast du die Lis
 trag den Link im Bearbeiten-Dialog unter „PSNProfiles-Link“ ein – dann öffnet 🏆 immer diese Seite (App und PWA).
 Ein **Rechtsklick** auf 🏆 in der Spieleliste (in der PWA: **lange drücken**) sucht das Spiel direkt auf PSNProfiles.
 PSNProfiles selbst kann die App nicht automatisch abfragen – die Seite blockt automatische Abrufe per Cloudflare.
-Im Bearbeiten-Dialog: **Jetzt prüfen**, **Falscher Treffer** (ignoriert den Treffer), **↗** öffnet die Liste auf Exophase.
+Im Bearbeiten-Dialog: **DLC-Trophäen-Updates verfolgen** schaltet die automatischen Exophase-Abfragen
+und Meldungen pro Spiel ein oder aus. Standard: **an** bei Spielen mit/ohne Datum, **aus** im Archiv
+(auch für bestehende Einträge ohne diese Einstellung). Die Auswahl wird mit **Speichern** übernommen.
+Beim Archivieren wird sie auf **aus**, beim Zurückholen auf **an** gesetzt; danach ist sie frei änderbar.
+Vorhandene Trophäenzahlen und Links bleiben erhalten. **Jetzt prüfen** funktioniert auch bei ausgeschalteter
+Überwachung. Die Handy-Ansicht bleibt eine reine Leseansicht; eingestellt wird dies in der Desktop-Detailseite.
+
+Außerdem im Bearbeiten-Dialog: **Jetzt prüfen**, **Falscher Treffer** (ignoriert den Treffer), **↗** öffnet die Liste auf Exophase.
 
 ## Entwicklung
 

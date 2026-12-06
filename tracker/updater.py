@@ -109,7 +109,7 @@ class Updater:
 
         for game in self.store.snapshot():
             if game.get('archived'):
-                continue   # erschienen und archiviert – nur noch die Trophäen werden geprüft
+                continue   # Archiv: keine IGDB-Updates; Trophäen nur bei aktivierter Überwachung
             if game.get('igdb_id'):
                 result = self.igdb.by_id(game['igdb_id'])
             else:

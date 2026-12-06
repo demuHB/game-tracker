@@ -26,6 +26,7 @@ class Popup(ctk.CTkToplevel):
         super().__init__(app.root, fg_color=theme.BORDER)
         self.app = app
         self.page = 0
+        self._main_page = 0
         self.withdraw()
         self.overrideredirect(True)
         self.attributes('-topmost', True)
@@ -165,14 +166,21 @@ class Popup(ctk.CTkToplevel):
         foot = ctk.CTkFrame(self.shell, fg_color=theme.SURFACE, corner_radius=0, height=34)
         foot.pack(fill='x', side='bottom')
         self.footer_label = ctk.CTkLabel(foot, text="", font=theme.TINY, text_color=theme.MUTED)
-        self.footer_label.pack(side='left', padx=14, pady=6)
+        self.footer_label.pack(anchor='w', padx=14, pady=(6, 0))
+        controls = ctk.CTkFrame(foot, fg_color='transparent')
+        controls.pack(fill='x', padx=10, pady=(2, 6))
+        self.archive_btn = ctk.CTkButton(controls, text="Archiv", command=self._toggle_archive,
+                                        width=95, **{**theme.button_style('subtle'), 'height': 26,
+                                                     'font': theme.TINY, 'fg_color': 'transparent',
+                                                     'text_color': theme.MUTED})
+        self.archive_btn.pack(side='left')
         # Unauffälliger Schalter für die Jahres-Ansicht (Zustand in config.json)
         self.by_year = ctk.BooleanVar(value=bool(self.app.store.config.get('view_by_year')))
-        ctk.CTkSwitch(foot, text="Jahre", variable=self.by_year, command=self._toggle_years, font=theme.TINY,
+        ctk.CTkSwitch(controls, text="Jahre", variable=self.by_year, command=self._toggle_years, font=theme.TINY,
                       text_color=theme.MUTED, switch_width=26, switch_height=13, progress_color=theme.ACCENT,
                       button_color=theme.MUTED, button_hover_color=theme.TEXT, fg_color=theme.BORDER, width=60
                       ).pack(side='right', padx=(4, 12))
-        self.waitlist_link = ctk.CTkLabel(foot, text="", font=theme.font(10, 'bold'), text_color=theme.ACCENT,
+        self.waitlist_link = ctk.CTkLabel(controls, text="", font=theme.font(10, 'bold'), text_color=theme.ACCENT,
                                           cursor='hand2')
         self.waitlist_link.bind('<Button-1>', lambda e: self.app.open_waitlist(from_popup=True))
 
@@ -189,9 +197,12 @@ class Popup(ctk.CTkToplevel):
         if archive:
             subtitle += f" · {len(archive)} im Archiv"
         self.subtitle.configure(text=subtitle)
-        labels = [f"Mit Datum ({len(dated)})", f"Ohne Datum ({len(tba)})", f"Archiv ({len(archive)})"]
+        labels = [f"Mit Datum ({len(dated)})", f"Ohne Datum ({len(tba)})"]
         self.tabs.configure(values=labels)
-        self.tabs.set(labels[self.page])
+        self.tabs.set(labels[self.page] if self.page < 2 else '')
+        self.archive_btn.configure(text="← Zurück" if self.page == 2 else f"Archiv ({len(archive)})")
+        if self.page == 2:
+            self.subtitle.configure(text=f"Archiv · {len(archive)} {'Spiel' if len(archive) == 1 else 'Spiele'}")
 
         unread = store.unread_count()
         if unread:
@@ -233,11 +244,21 @@ class Popup(ctk.CTkToplevel):
         self.list.set_games(games, with_gaps=self.page != 1, empty_text=empty, by_year=self.by_year.get())
 
     def _on_tab(self, value):
-        new_page = next((i for i, prefix in enumerate(("Mit Datum", "Ohne Datum", "Archiv"))
+        new_page = next((i for i, prefix in enumerate(("Mit Datum", "Ohne Datum"))
                          if value.startswith(prefix)), 0)
         if new_page != self.page:
             self.page = new_page
+            self.render()
             self._show_page()
+
+    def _toggle_archive(self):
+        if self.page == 2:
+            self.page = self._main_page
+        else:
+            self._main_page = self.page
+            self.page = 2
+        self.render()
+        self._show_page()
 
     def _toggle_years(self):
         self.app.store.config['view_by_year'] = bool(self.by_year.get())

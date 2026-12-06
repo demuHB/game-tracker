@@ -7,7 +7,7 @@ import customtkinter as ctk
 
 from ..trophies import (IGNORE, OTHER_LANGUAGE, PLACEHOLDER, PLATFORM_NAMES, UNRATED, award_label,
                         is_psnprofiles_link, psnprofiles_url, stored_platform)
-from ..models import has_achievements, title
+from ..models import has_achievements, title, trophy_updates_enabled
 from . import theme
 from .widgets import ScrollFrame, BaseWindow, ConfirmDialog, add_context_menu, chip_row, countdown_info, Pill
 
@@ -103,6 +103,15 @@ class EditDialog(BaseWindow):
         self.psnp_link.pack(fill='x')
         ctk.CTkLabel(box, text="Ist ein Link eingetragen, öffnet das 🏆 auf der Karte immer diese Seite",
                      font=theme.TINY, text_color=theme.SUBTLE, anchor='w').pack(fill='x')
+        self.track_trophies = ctk.BooleanVar(value=trophy_updates_enabled(self.game))
+        ctk.CTkSwitch(box, text="DLC-Trophäen-Updates verfolgen", variable=self.track_trophies,
+                      command=self._update_trophy_status, font=theme.SMALL_BOLD,
+                      text_color=theme.TEXT, progress_color=theme.ACCENT
+                      ).pack(anchor='w', pady=(12, 4))
+        ctk.CTkLabel(box, text="Aus: keine automatischen Abfragen oder Meldungen.\n"
+                                    "Vorhandene Trophäen bleiben erhalten; „Jetzt prüfen“ geht weiterhin.",
+                     font=theme.TINY, text_color=theme.SUBTLE, anchor='w', justify='left', wraplength=300
+                     ).pack(fill='x')
         self._update_trophy_status()
 
         # Schalter
@@ -162,7 +171,9 @@ class EditDialog(BaseWindow):
             preliminary = (self._trophy_value('exophase_quality') or 0) in (PLACEHOLDER, OTHER_LANGUAGE)
             color = theme.MUTED if preliminary else theme.TROPHY
         else:
-            text, color = "Noch keine Trophäenliste – wird täglich geprüft", theme.MUTED
+            text = ("Noch keine Trophäenliste – wird täglich geprüft" if self.track_trophies.get()
+                    else "Noch keine Trophäenliste – automatische Prüfung aus")
+            color = theme.MUTED
         self.trophy_status.configure(text=text, text_color=color)
         has_match = bool(exo_id) and exo_id != IGNORE
         self.check_btn.configure(state='normal' if has_achievements(self.game) else 'disabled')
@@ -249,6 +260,7 @@ class EditDialog(BaseWindow):
         fields = dict(display_name=self.display_name.get().strip(), release_date=date,
                       platforms=self.platforms.get().strip(), igdb_id=igdb_id, hyped=self.hyped.get(),
                       manual_tba=manual_tba, last_known_date=last_known, psnprofiles_link=psnp_link,
+                      trophy_updates_enabled=bool(self.track_trophies.get()),
                       **self.trophy_fields)
         if date != self.game.get('release_date'):
             fields['release_window'] = ''   # von Hand ein genaues Datum gesetzt → kein „Q2 2027“ mehr

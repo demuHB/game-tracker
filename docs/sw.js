@@ -1,6 +1,6 @@
 // Service Worker: App-Shell offline verfügbar, Cover-Bilder gecacht.
 // Die Spieleliste selbst (Gist) wird immer frisch geladen – Offline-Fallback übernimmt localStorage in index.html.
-const CACHE = 'gametracker-v2';
+const CACHE = 'gametracker-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

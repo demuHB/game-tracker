@@ -97,7 +97,14 @@ class Store:
         self.save_games()
 
     def set_archived(self, uid, archived):
-        self.update_game(uid, archived=archived, archived_at=datetime.now().isoformat() if archived else '')
+        with self.lock:
+            game = self.find(uid)
+            if game is None or bool(game.get('archived')) == bool(archived):
+                return
+            game.update(archived=bool(archived),
+                        archived_at=datetime.now().isoformat() if archived else '',
+                        trophy_updates_enabled=not archived)
+        self.save_games()
 
     # --- Sicherungen ---
     def backup_daily(self):
