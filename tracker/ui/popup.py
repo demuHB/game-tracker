@@ -16,7 +16,7 @@ from .. import config
 from ..models import is_tba, sort_key_archive, sort_key_dated, sort_key_tba
 from . import theme
 from .gamelist import GameList
-from .widgets import monitor_at_cursor, sync_scaling
+from .widgets import StableSegmentedButton, monitor_at_cursor, sync_scaling
 
 WIDTH, HEIGHT = 480, 620
 
@@ -155,7 +155,7 @@ class Popup(ctk.CTkToplevel):
     def _build_tabs(self):
         bar = ctk.CTkFrame(self.shell, fg_color=theme.SURFACE, corner_radius=0)
         bar.pack(fill='x')
-        self.tabs = ctk.CTkSegmentedButton(bar, values=["a", "b"], command=self._on_tab, height=32,
+        self.tabs = StableSegmentedButton(bar, values=["a", "b"], command=self._on_tab, height=32,
                                            font=theme.SMALL_BOLD, corner_radius=8,
                                            fg_color=theme.BG, unselected_color=theme.BG,
                                            unselected_hover_color=theme.CARD, selected_color=theme.ACCENT,
@@ -198,7 +198,8 @@ class Popup(ctk.CTkToplevel):
             subtitle += f" · {len(archive)} im Archiv"
         self.subtitle.configure(text=subtitle)
         labels = [f"Mit Datum ({len(dated)})", f"Ohne Datum ({len(tba)})"]
-        self.tabs.configure(values=labels)
+        if self.tabs.cget('values') != labels:
+            self.tabs.configure(values=labels)
         self.tabs.set(labels[self.page] if self.page < 2 else '')
         self.archive_btn.configure(text="← Zurück" if self.page == 2 else f"Archiv ({len(archive)})")
         if self.page == 2:

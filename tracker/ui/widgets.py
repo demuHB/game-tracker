@@ -149,6 +149,25 @@ class ScrollFrame(SmoothWheel, ctk.CTkScrollableFrame):
             self._register_wheel(self._parent_canvas)
 
 
+class StableSegmentedButton(ctk.CTkSegmentedButton):
+    """Reiterhöhe bleibt eine logische Größe, auch während eines DPI-Wechsels.
+
+    CTk erzeugt neue Segmente mit _current_height (zuletzt gemessene Höhe).
+    Ein verspätetes Configure-Ereignis vom alten Monitor kann diese Messung
+    vorübergehend verfälschen. Sie darf nicht zur Sollhöhe neuer Buttons werden.
+    """
+
+    def _create_button(self, index, value):
+        button = super()._create_button(index, value)
+        button.configure(height=self.cget('height'))
+        return button
+
+    def _set_scaling(self, *args, **kwargs):
+        super()._set_scaling(*args, **kwargs)
+        for button in self._buttons_dict.values():
+            button.configure(height=self.cget('height'))
+
+
 # ---------------------------------------------------------------- Cover-Bilder
 class CoverImages:
     """Erzeugt abgerundete Cover-Bilder aus dem Cover-Cache; Platzhalter, solange nichts da ist.
